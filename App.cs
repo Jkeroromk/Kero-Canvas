@@ -4,6 +4,8 @@ using System.Drawing;
 using System.Windows.Forms;
 using System.Threading;
 using System.Reflection;
+using System.Threading.Tasks;
+using System.Diagnostics;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
@@ -26,7 +28,7 @@ class Kero : Form {
   System.Diagnostics.Process.Start(Application.ExecutablePath,personal?"--school":"--personal");
  }
  string Dashboard(){
-  return Read("home.html").Replace("__VIEWS__",Read("views.js")).Replace("__PERSONAL__",personal?"true":"false").Replace("__HOST__",CanvasOrigin==""?"":new Uri(CanvasOrigin).IdnHost);
+  return Read("home.html").Replace("__VERSION__",Updates.Label).Replace("__VIEWS__",Read("views.js")).Replace("__PERSONAL__",personal?"true":"false").Replace("__HOST__",CanvasOrigin==""?"":new Uri(CanvasOrigin).IdnHost);
  }
  void Configure(string input){
   if(!personal)return;
@@ -55,6 +57,10 @@ class Kero : Form {
   personal=Array.IndexOf(args,"--personal")>=0;
   if(test)dir=Path.Combine(dir,"test");
   if(personal)dir=Path.Combine(dir,"Personal");
+  int pid;
+  if(args.Length>=2 && args[0]=="--relaunch" && int.TryParse(args[1],out pid)){
+   try{Process.GetProcessById(pid).WaitForExit(15000);}catch(ArgumentException){}
+  }
   bool first;
   show=new EventWaitHandle(false,EventResetMode.AutoReset,"Local\\KeroCanvasAACC"+test+(personal?"Personal":""),out first);
   if(!first){show.Set();return;}
@@ -62,7 +68,66 @@ class Kero : Form {
   Application.SetCompatibleTextRenderingDefault(false);
   Application.Run(new Kero());
  }
- void Restore(){Show();if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;Activate();}
+ void Restore(){Show();if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;Activate();CheckUpdates(false);}
+ EventWaitHandle restart;
+ bool checking, restarting;
+ string UpdateKey(bool role){
+  return @"Local\KeroRestart"+Updates.Hash(System.Text.Encoding.UTF8.GetBytes(Application.ExecutablePath.ToUpperInvariant()))+role;
+ }
+ void Relaunch(){
+  if(restarting||closing)return;
+  restarting=true;
+  try{
+   Process.Start(Application.ExecutablePath,"--relaunch "+Process.GetCurrentProcess().Id+(personal?" --personal":" --school"));
+   ExitApp();
+  }catch(Exception ex){
+   restarting=false;
+   MessageBox.Show("新版已安装，请退出并重新打开软件。\n"+ex.Message);
+  }
+ }
+ async void CheckUpdates(bool manual){
+  if(test||closing||restarting)return;
+  if(checking){if(manual)MessageBox.Show(this,"正在检查更新，请稍候。");return;}
+  checking=true;
+  bool owner;
+  using(var gate=new EventWaitHandle(false,EventResetMode.ManualReset,@"Local\KeroCanvasUpdating",out owner)){
+   try{
+    if(!owner){
+     if(manual)MessageBox.Show(this,"另一个账号正在检查更新。","Kero Canvas");
+     return;
+    }
+    var latest=await Task.Run(()=>Updates.Latest());
+    if(closing||(!manual&&!Visible))return;
+    var version=Updates.Parse(latest.tag_name);
+    if(version<=Updates.Current){
+     if(manual)MessageBox.Show(this,"当前已是最新版本 "+Updates.Label,"Kero Canvas");
+     return;
+    }
+    string prompt=Updates.Label+"  →  "+latest.tag_name+"\n\n更新会重新打开此安装目录下的学校和个人窗口，请先保存未提交的内容。\n\n现在下载并重启吗？";
+    if(MessageBox.Show(this,prompt,"Kero Canvas 有新版本",MessageBoxButtons.YesNo,MessageBoxIcon.Information)!=DialogResult.Yes)return;
+    manual=true;
+    string root=Application.StartupPath;
+    if(!String.Equals(Path.GetFileName(Application.ExecutablePath),Updates.AppFile,StringComparison.OrdinalIgnoreCase))
+     throw new IOException("请将程序文件名恢复为 "+Updates.AppFile);
+    Text="Kero Canvas · 正在下载并校验 "+latest.tag_name;
+    Enabled=false;
+    byte[] bytes=await Task.Run(()=>Updates.Download(latest));
+    if(closing)return;
+    Text="Kero Canvas · 正在安装 "+latest.tag_name;
+    Updates.Install(root,bytes,version);
+    EventWaitHandle peer;
+    if(EventWaitHandle.TryOpenExisting(UpdateKey(!personal),out peer)){
+     using(peer)peer.Set();
+    }
+    Relaunch();
+   }catch(Exception ex){
+    if(manual&&!closing)MessageBox.Show(this,"更新失败，请稍后重试。请确认安装目录可写。\n"+ex.Message,"Kero Canvas");
+   }finally{
+    checking=false;
+    if(!closing){Enabled=true;Text="Kero Canvas  ·  "+account+"  ·  "+Updates.Label;}
+   }
+  }
+ }
  void ExitApp(){closing=true;Close();}
  void ButtonFor(FlowLayoutPanel bar,string name,Action click){
   var b=new Button(){Text=name,AutoSize=true,Height=32,FlatStyle=FlatStyle.Flat,BackColor=Color.White,ForeColor=Color.DarkSlateGray};
@@ -77,7 +142,7 @@ class Kero : Form {
   home.NavigateToString(Dashboard());home.BringToFront();
  }
  public Kero(){
-  Text="Kero Canvas  ·  "+account;Size=new Size(1200,820);MinimumSize=new Size(850,620);StartPosition=FormStartPosition.CenterScreen;
+  Text="Kero Canvas  ·  "+account+"  ·  "+Updates.Label;Size=new Size(1200,820);MinimumSize=new Size(850,620);StartPosition=FormStartPosition.CenterScreen;
   Font=new Font("Microsoft YaHei UI",9);
   home.Dock=web.Dock=online.Dock=DockStyle.Fill;
   var bar=new FlowLayoutPanel(){Dock=DockStyle.Top,Height=46,Padding=new Padding(4),BackColor=Color.White,WrapContents=false};
@@ -97,6 +162,11 @@ class Kero : Form {
   FormClosing+=(s,e)=>{if(!closing && !test && e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();tray.ShowBalloonTip(2000,"Kero Canvas","已最小化到托盘，右键可完全退出。",ToolTipIcon.Info);}};
   FormClosed+=(s,e)=>tray.Dispose();
   ThreadPool.RegisterWaitForSingleObject(show,(s,t)=>BeginInvoke((Action)Restore),null,-1,false);
+  if(!test){
+   restart=new EventWaitHandle(false,EventResetMode.AutoReset,UpdateKey(personal));
+   ThreadPool.RegisterWaitForSingleObject(restart,(s,t)=>BeginInvoke((Action)Relaunch),null,-1,true);
+   tray.ContextMenuStrip.Items.Insert(1,new ToolStripMenuItem("检查更新 · "+Updates.Label,null,(s,e)=>{Show();Activate();CheckUpdates(true);}));
+  }
   Shown+=Init;
  }
  async void Init(object sender,EventArgs args){
@@ -135,6 +205,7 @@ class Kero : Form {
      }
      h.PostWebMessageAsJson("{\"detail\":\""+key+"\",\"data\":null}");
     }
+    else if(msg=="update")CheckUpdates(true);
     else if(msg=="switch")SwitchAccount();
     else if(msg.StartsWith("site:"))Configure(msg.Substring(5));
     else if(msg=="exit")ExitApp();
@@ -159,6 +230,7 @@ class Kero : Form {
     }else if(!ready && File.Exists(marker))Sync();
    };
    home.NavigateToString(Dashboard());
+   CheckUpdates(false);
   }catch(Exception ex){if(test)File.WriteAllText(Path.Combine(dir,"result.txt"),ex.Message);else MessageBox.Show(ex.Message);ExitApp();}
  }
 }

@@ -22,3 +22,9 @@ try {
 } finally {
   Pop-Location
 }
+if ($env:TAG) {
+  & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /platform:x64 /out:deps/UpdateTests.exe /r:System.Net.Http.dll /r:System.IO.Compression.dll /r:System.Web.Extensions.dll Update.cs UpdateTests.cs
+  if ($LASTEXITCODE) { throw 'Update test compilation failed' }
+  & ./deps/UpdateTests.exe dist/Kero-Canvas-win-x64.zip
+  if ($LASTEXITCODE) { throw 'Update tests failed' }
+}

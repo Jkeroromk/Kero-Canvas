@@ -57,7 +57,7 @@ body.personal .hero{background:#dbe8f6}body.personal .accounts{background:#e4eaf
 <div class="grid"><section><div class="row"><h2>我的课程</h2><button onclick="go('/courses')">查看全部 ↗</button></div><div class="cards" id="courses"></div>
 <details id="campus" open><summary>校园资源与社群 <span id="resourceCount"></span></summary><div id="resources"></div></details></section>
 <section><div class="row"><h2>待办作业</h2><button onclick="go('/calendar')">打开日历 ↗</button></div><div class="list" id="tasks"></div></section></div>
-<div class="row foot"><span>仅限个人电脑使用 · 关闭窗口后仍在托盘运行</span><div><button onclick="send('resume')" id="resume">返回登录页</button><button onclick="send('clear')">清除登录</button><button onclick="send('exit')">退出当前账号窗口</button></div></div>
+<div class="row foot"><span>仅限个人电脑使用 · 关闭窗口后仍在托盘运行</span><div><button onclick="send('update')">检查更新 · __VERSION__</button><button onclick="send('resume')" id="resume">返回登录页</button><button onclick="send('clear')">清除登录</button><button onclick="send('exit')">退出当前账号窗口</button></div></div>
 </main><main hidden id="page"></main>
 <script>
 const $=id=>document.getElementById(id),send=m=>chrome.webview.postMessage(m);
