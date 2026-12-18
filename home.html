@@ -6,9 +6,30 @@
 main{margin-top:18px}.site{color:#54695f;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 dialog{border:0;padding:30px;border-radius:24px;color:inherit;width:450px}dialog::backdrop{background:#0b312b66}input{width:100%;padding:12px;border-radius:10px;border:1px solid #b5c6b9;margin:4px 0 20px;font:inherit}
 body.personal .hero{background:#dbe8f6}body.personal .accounts{background:#e4eaf3}
+#campus{margin-top:26px;border-top:1px solid #d8e2d5;padding-top:14px}
+#campus summary{cursor:pointer;display:flex;align-items:center;gap:10px;list-style:none;padding:7px 0 14px;font-size:18px;font-weight:bold}
+#campus summary:after{content:'展开 ＋';margin-left:auto;font-size:13px;font-weight:400;color:#416457}
+#campus[open] summary:after{content:'收起 －'}
+#resourceCount{background:#e3ecdd;border-radius:20px;padding:3px 10px;font-size:13px}
+#campus:not([open]) #resources{display:none}
+#resources{display:grid;gap:8px}
+.resource{background:white;border:1px solid #e4e8de;display:flex;align-items:center;text-align:left;gap:12px;padding:14px 16px;font-weight:600;overflow-wrap:anywhere}
+.resource:before{content:'◇';color:#50806c}
+.resource:after{content:'↗';margin-left:auto;color:#50806c}
+.sheet{background:#dcebc8;padding:24px 32px;border-radius:24px}
+.personal .sheet{background:#dbe8f6}
+.sheet h1{font-size:27px;margin-bottom:18px}
+.paper{background:white;margin:20px 0;padding:18px 28px;border-radius:22px;border:1px solid #e4e8de}
+.entry{display:flex;align-items:center;gap:16px;padding:18px 12px;text-align:left;width:100%;border-bottom:1px solid #eef1ea;border-radius:0}
+.entry b{font-size:16px}.entry small{font-size:13px;line-height:1.6}
+.chip{background:#eef4e6;padding:7px 12px;border-radius:12px;font-weight:600;font-size:13px}
+.arrow{font-size:23px;color:#658476}
+.group{padding:14px 10px;background:#f5f7f2;border-radius:12px;font-size:16px}
+.copy{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;font-size:16px;margin-bottom:22px}
+.paper h2{overflow-wrap:anywhere}.paper .plain{background:#dcebc8;margin-top:20px}
 </style>
 <header><div class="brand"><span class="logo"><svg width="32" viewBox="0 0 40 40"><g fill="#19523b"><circle cx="12" cy="15" r="8"/><circle cx="28" cy="15" r="8"/><rect x="3" y="13" width="34" height="20" rx="10"/></g><path stroke="white" stroke-width="4" stroke-linecap="round" d="M12 15v1m16-1v1"/><path stroke="#cef182" fill="none" stroke-width="2" d="M15 23q5 5 10 0"/></svg></span>Kero Canvas</div>
-<nav><button class="active" onclick="scrollTo(0,0)">总览</button><button onclick="go('/courses')">全部课程</button><button onclick="go('/calendar')">日历</button><button onclick="go('/grades')">成绩</button><button onclick="go('/conversations')">收件箱</button></nav>
+<nav><button class="active" onclick="go('/')">总览</button><button onclick="go('/courses')">全部课程</button><button onclick="go('/calendar')">日历</button><button onclick="go('/grades')">成绩</button><button onclick="go('/conversations')">收件箱</button></nav>
 </header>
 <main><div class="row"><div class="accounts"><button id="school">AACC 学校</button><button id="personal">个人 Canvas</button></div><span class="site" id="site"></span></div>
 <dialog id="settings"><form method="dialog"><h2>设置个人 Canvas</h2><p>粘贴你平时打开的 Canvas 课程网址。只保存网站域名，请确认是你信任的网站。不要填写密码或验证链接。</p>
@@ -33,10 +54,11 @@ body.personal .hero{background:#dbe8f6}body.personal .accounts{background:#e4eaf
 <path fill="#337858" d="M445 240Q395 158 447 193Q436 123 466 185Q520 110 482 201Q534 175 492 238Z"/>
 </svg>
 <div class="intro"><div class="tag" id="stamp"></div><h1 id="greet"></h1><p id="sub"></p><div class="tabs"><button class="primary" id="connect" onclick="send('sync')"></button><button class="plain" id="preview"></button></div></div></div>
-<div class="grid"><section><div class="row"><h2>我的课程</h2><button onclick="go('/courses')">查看全部 ↗</button></div><div class="cards" id="courses"></div></section>
+<div class="grid"><section><div class="row"><h2>我的课程</h2><button onclick="go('/courses')">查看全部 ↗</button></div><div class="cards" id="courses"></div>
+<details id="campus" open><summary>校园资源与社群 <span id="resourceCount"></span></summary><div id="resources"></div></details></section>
 <section><div class="row"><h2>待办作业</h2><button onclick="go('/calendar')">打开日历 ↗</button></div><div class="list" id="tasks"></div></section></div>
 <div class="row foot"><span>仅限个人电脑使用 · 关闭窗口后仍在托盘运行</span><div><button onclick="send('resume')" id="resume">返回登录页</button><button onclick="send('clear')">清除登录</button><button onclick="send('exit')">退出当前账号窗口</button></div></div>
-</main>
+</main><main hidden id="page"></main>
 <script>
 const $=id=>document.getElementById(id),send=m=>chrome.webview.postMessage(m);
 const personal=__PERSONAL__,host='__HOST__',label=personal?'个人 Canvas':'AACC';
@@ -49,8 +71,15 @@ if(personal)el($('site'),'button','','设置网址').onclick=editSite;
 $('settings').querySelector('form').onsubmit=e=>{if(e.submitter===$('save'))send('site:'+$('url').value)};
 let demo=false,live=null;
 const sample={name:'同学',courses:['College Algebra','English Composition','General Psychology','Introduction to Biology'].map((name,i)=>({name,id:i+1,code:['MAT 137','ENG 101','PSY 111','BIO 101'][i],score:[96,92,89,95][i]})),tasks:['Problem Set 04','Essay Outline','Chapter 6 Quiz','Lab Report'].map((title,i)=>({title,c:i+1,date:new Date(Date.now()+(i+1)*86400000)}))};
-function go(path){if(demo){alert('当前是示例预览。请连接 Canvas 后查看真实内容。');return}send(live?path:'sync')}
+__VIEWS__
 function el(parent,tag,cls,value){const n=document.createElement(tag);n.className=cls;n.textContent=value??'';parent.append(n);return n}
+sample.courses.push({id:5,name:'Virtual Advising Center',code:'VAC'},{id:6,name:'Engineering Club',code:'GRP_ENG'});
+function isCampusResource(c){
+ const code=(c.code||'').trim();
+ if(/^[a-z]{2,6}[- ]\d{3}\b/i.test(code))return false;
+ const text=(code+' '+c.name).replace(/[_-]+/g,' ');
+ return /^(VAC$|GRP[_ -])/i.test(code)||/\b(?:advising cent(?:er|re)|tutoring cent(?:er|re)|career accelerator hub)\b/i.test(text);
+}
 function render(){
  const d=demo?sample:live;
  $('stamp').textContent=label+'   /   '+(demo?'示例数据':new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'}));
@@ -61,14 +90,21 @@ function render(){
  $('preview').textContent=live?'返回 Canvas':demo?'退出预览':'预览首页';
  $('preview').onclick=()=>{if(live)return send('resume');demo=!demo;render()};
  $('resume').textContent=live?'返回 Canvas':'返回登录页';
- const cs=$('courses'),ts=$('tasks');cs.replaceChildren();ts.replaceChildren();
+ const cs=$('courses'),ts=$('tasks'),rs=$('resources');cs.replaceChildren();ts.replaceChildren();rs.replaceChildren();
  if(!d?.courses?.length)el(cs,'div','empty',!d?'登录后显示当前课程和成绩':d.courses?'暂无活跃课程':'课程读取失败，请重新同步');
  if(!d?.tasks?.length)el(ts,'div','empty',!d?'登录后按截止时间排列作业':d.tasks?'暂无待办作业':'待办读取失败，请重新同步');
  d?.courses?.forEach((c,i)=>{
+  if(isCampusResource(c)){
+   el(rs,'button','resource',c.name).onclick=()=>go('/courses/'+Number(c.id));
+   return;
+  }
   const a=el(cs,'button','card');a.onclick=()=>go('/courses/'+Number(c.id));
   el(a,'span','badge',c.code||label).style.setProperty('--color',['#e3efc5','#ffe5ca','#e2e6ff','#cfece7'][i%4]);
   el(a,'b','',c.name);el(a,'small','',c.score==null?'打开课程 ↗':'当前成绩  '+c.score+'%');
  });
+ $('campus').hidden=!rs.childElementCount;
+ $('resourceCount').textContent=rs.childElementCount;
+ if(!cs.childElementCount)el(cs,'div','empty','暂无正式课程，可在下方查看校园资源');
  const due=t=>t.date?Date.parse(t.date):Infinity;
  d?.tasks?.sort((a,b)=>due(a)-due(b)).forEach(t=>{
   const a=el(ts,'button','task');a.onclick=()=>go('/courses/'+Number(t.c)+'/assignments/'+Number(t.id));
@@ -78,7 +114,27 @@ function render(){
   el(info,'small','',[(d.courses||[]).find(c=>c.id===t.c)?.code,t.date&&date.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})].filter(Boolean).join(' · '));
  });
 }
-chrome.webview.addEventListener('message',e=>{live=e.data;demo=false;render()});
+chrome.webview.addEventListener('message',e=>{
+ if(e.data.detail)return showDetail(e.data.detail,e.data.data);
+ live=e.data;demo=false;render();go('/');
+});
 render();
-function runTest(){$('preview').click();return [host,label,document.querySelectorAll('.card').length,document.querySelectorAll('.task').length,document.body.scrollWidth<=innerWidth]}
+async function runTest(){
+ $('preview').click();
+ const views=[];
+ for(const route of ['/courses','/courses/1','/courses/1/modules','/courses/1/announcements','/courses/1/assignments/1','/calendar','/grades','/conversations','/conversations/1']){
+  go(route);
+  if(!page.querySelector('.entry,.copy'))throw Error(route);
+  views.push(route);
+ }
+ go('/');
+ const toggle=$('campus').querySelector('summary');
+ toggle.click();
+ const folded=$('resources').offsetHeight===0;
+ toggle.click();
+ $('campus').scrollIntoView({block:'end'});
+ await new Promise(resolve=>setTimeout(resolve,200));
+ return [host,label,document.querySelectorAll('.card').length,document.querySelectorAll('.task').length,
+  document.body.scrollWidth<=innerWidth,folded,$('resources').childElementCount,$('resources').offsetHeight>0,views.length];
+}
 </script></html>

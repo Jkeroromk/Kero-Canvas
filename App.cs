@@ -26,7 +26,7 @@ class Kero : Form {
   System.Diagnostics.Process.Start(Application.ExecutablePath,personal?"--school":"--personal");
  }
  string Dashboard(){
-  return Read("home.html").Replace("__PERSONAL__",personal?"true":"false").Replace("__HOST__",CanvasOrigin==""?"":new Uri(CanvasOrigin).IdnHost);
+  return Read("home.html").Replace("__VIEWS__",Read("views.js")).Replace("__PERSONAL__",personal?"true":"false").Replace("__HOST__",CanvasOrigin==""?"":new Uri(CanvasOrigin).IdnHost);
  }
  void Configure(string input){
   if(!personal)return;
@@ -110,9 +110,10 @@ class Kero : Form {
    c.SourceChanged+=(s,e)=>{var u=new Uri(c.Source);address.Text=u.Scheme=="https"?u.GetLeftPart(UriPartial.Authority):"";};
    c.NavigationStarting+=(s,e)=>{if(!e.Uri.StartsWith("https://") && e.Uri!="about:blank")e.Cancel=true;};
    c.WebMessageReceived+=(s,e)=>{
-    if(!syncing || !e.Source.StartsWith(CanvasOrigin+"/") || !c.Source.StartsWith(CanvasOrigin+"/"))return;
+    if(!e.Source.StartsWith(CanvasOrigin+"/") || !c.Source.StartsWith(CanvasOrigin+"/"))return;
     var json=e.WebMessageAsJson;
-    if(!json.StartsWith("{\"kero\":true,"))return;
+    if(ready && json.StartsWith("{\"detail\":")){home.CoreWebView2.PostWebMessageAsJson(json);return;}
+    if(!syncing || !json.StartsWith("{\"kero\":true,"))return;
     syncing=false;ready=true;File.WriteAllText(marker,"1");
     home.CoreWebView2.PostWebMessageAsJson(json);home.BringToFront();
    };
@@ -124,9 +125,17 @@ class Kero : Form {
    };
    var h=home.CoreWebView2;
    h.NavigationStarting+=(s,e)=>{if(e.Uri!="about:blank" && !e.Uri.StartsWith("data:text/html"))e.Cancel=true;};
-   h.WebMessageReceived+=(s,e)=>{
+   h.WebMessageReceived+=async(s,e)=>{
     string msg=e.TryGetWebMessageAsString();
-    if(msg=="switch")SwitchAccount();
+    if(System.Text.RegularExpressions.Regex.IsMatch(msg,@"^read:(inbox|(work|news|modules|thread):[0-9]+|task:[0-9]+:[0-9]+)\z")){
+     string key=msg.Substring(5);
+     if(ready && c.Source.StartsWith(CanvasOrigin+"/")){
+      try{await c.ExecuteScriptAsync(Read("details.js")+"('"+CanvasOrigin+"','"+key+"')");return;}
+      catch(InvalidOperationException){}
+     }
+     h.PostWebMessageAsJson("{\"detail\":\""+key+"\",\"data\":null}");
+    }
+    else if(msg=="switch")SwitchAccount();
     else if(msg.StartsWith("site:"))Configure(msg.Substring(5));
     else if(msg=="exit")ExitApp();
     else if(msg=="sync")Sync();
@@ -141,7 +150,9 @@ class Kero : Form {
       await h.ExecuteScriptAsync("editSite();document.getElementById('url').value='canvas.example.org/courses/1';document.getElementById('save').click()");
       return;
      }
-     string result=await h.ExecuteScriptAsync("runTest()");
+     await h.ExecuteScriptAsync("runTest().then(value=>window.testResult=value)");
+     await System.Threading.Tasks.Task.Delay(600);
+     string result=await h.ExecuteScriptAsync("window.testResult");
      File.WriteAllText(Path.Combine(dir,"result.txt"),result);
      using(var f=File.Create(Path.Combine(dir,"screen.png")))await h.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,f);
      ExitApp();

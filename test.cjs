@@ -17,3 +17,37 @@ async function run(origin,fail){
  const {result}=await run(site);assert.equal(result.courses[0].score,0);assert.equal(result.tasks[0].id,42);
  console.log('Mock sync tests passed');
 })();
+
+const html=require('node:fs').readFileSync('home.html','utf8');
+const classify=vm.runInNewContext('('+html.slice(html.indexOf('function isCampusResource('),html.indexOf('function render()'))+')');
+for(const code of ['VAC','GRP_ENG','Career_Accelerator_Hub_2026FA','Online Tutoring Center']){
+ assert.equal(classify({code,name:code}),true,code);
+}
+for(const code of ['CPT-101-001.2027WI','BIO 101','']){
+ assert.equal(classify({code,name:'Intro to Programming',score:null}),false,code);
+}
+console.log('Campus grouping tests passed');
+
+const detailSrc=require('node:fs').readFileSync('details.js','utf8');
+async function detail(key,data,ok=true){
+ const origin='https://canvas.example.org';
+ let message,url;
+ const request=vm.runInNewContext(detailSrc,{location:{origin},window:1,top:1,AbortSignal,
+  chrome:{webview:{postMessage:m=>message=m}},fetch:async path=>{
+   url=path;
+   return {ok,text:async()=>JSON.stringify(data)};
+  }});
+ await request(origin,key);
+ assert.equal(message.detail,key);
+ return {url,data:message.data};
+}
+(async()=>{
+ const a={id:8,name:'Quiz',description:'<p>Example</p>',submission:{score:0}};
+ assert.equal((await detail('work:4',[a])).data[0].score,0);
+ assert.equal((await detail('task:4:8',a)).data.description,'Example');
+ assert.equal((await detail('modules:4',[{items:[{type:'Assignment',content_id:8}]}])).data[0].items[0].assignment,8);
+ assert.equal((await detail('news:4',[{message:'<b>News</b>'}])).data[0].description,'News');
+ assert.equal((await detail('inbox',[],false)).data,null);
+ assert.match((await detail('thread:5',{messages:[]})).url,/auto_mark_as_read=false/);
+ console.log('Detail tests passed');
+})();
