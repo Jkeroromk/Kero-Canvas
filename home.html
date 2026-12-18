@@ -27,6 +27,19 @@ body.personal .hero{background:#dbe8f6}body.personal .accounts{background:#e4eaf
 .group{padding:14px 10px;background:#f5f7f2;border-radius:12px;font-size:16px}
 .copy{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;font-size:16px;margin-bottom:22px}
 .paper h2{overflow-wrap:anywhere}.paper .plain{background:#dcebc8;margin-top:20px}
+.skeleton{--base:#e7eee8;--light:#f6faf6;pointer-events:none}
+.personal .skeleton{--base:#e6ecf3;--light:#f6f9fc}
+.skeleton i{display:block;height:15px;border-radius:7px;background:var(--base)}
+.skeleton .sk-note{height:11px;margin-top:11px;opacity:.8}
+.skeleton .sk-chip{width:58px;height:28px;border-radius:12px}
+.skeleton .sk-heading{height:22px;margin:12px 0 18px}
+.skeleton .sk-group{height:46px;margin:10px 0;border-radius:12px}
+.skeleton .sk-text{height:13px;margin:15px 0}
+.skeleton .sk-note+.sk-text{margin-top:32px}
+@media(prefers-reduced-motion:no-preference){
+ .skeleton i{background:linear-gradient(105deg,var(--base) 36%,var(--light) 50%,var(--base) 64%) 100% 0/250% 100%;animation:shimmer 1.65s ease-in-out infinite}
+}
+@keyframes shimmer{to{background-position:-65% 0}}
 </style>
 <header><div class="brand"><span class="logo"><svg width="32" viewBox="0 0 40 40"><g fill="#19523b"><circle cx="12" cy="15" r="8"/><circle cx="28" cy="15" r="8"/><rect x="3" y="13" width="34" height="20" rx="10"/></g><path stroke="white" stroke-width="4" stroke-linecap="round" d="M12 15v1m16-1v1"/><path stroke="#cef182" fill="none" stroke-width="2" d="M15 23q5 5 10 0"/></svg></span>Kero Canvas</div>
 <nav><button class="active" onclick="go('/')">总览</button><button onclick="go('/courses')">全部课程</button><button onclick="go('/calendar')">日历</button><button onclick="go('/grades')">成绩</button><button onclick="go('/conversations')">收件箱</button></nav>
@@ -127,6 +140,20 @@ async function runTest(){
   if(!page.querySelector('.entry,.copy'))throw Error(route);
   views.push(route);
  }
+ const paper=page.querySelector('.paper');
+ for(const key of ['work:1','task:1:1','modules:1','news:1','inbox','thread:1']){
+  paper.replaceChildren();
+  pending=key;
+  showSkeleton(paper,key.split(':')[0]);
+  if(!paper.querySelector('.skeleton i')||paper.getAttribute('aria-busy')!=='true')throw Error(key);
+  showDetail(key,example(key));
+  if(paper.querySelector('.skeleton')||paper.hasAttribute('aria-busy'))throw Error(key);
+ }
+ paper.replaceChildren();
+ pending='inbox';
+ showSkeleton(paper,'inbox');
+ showDetail('inbox',null);
+ if(paper.querySelector('.skeleton')||!paper.querySelector('button'))throw Error('retry');
  go('/');
  const toggle=$('campus').querySelector('summary');
  toggle.click();

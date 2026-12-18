@@ -173,7 +173,10 @@ class Kero : Form {
   try{
    Directory.CreateDirectory(dir);
    if(personal)CanvasOrigin=File.Exists(config)?ParseOrigin(File.ReadAllText(config)):"";
-   var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(dir,"Profile"));
+   var options=new CoreWebView2EnvironmentOptions {
+    ScrollBarStyle=CoreWebView2ScrollbarStyle.FluentOverlay
+   };
+   var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(dir,"Profile"),options);
    await home.EnsureCoreWebView2Async(env);await web.EnsureCoreWebView2Async(env);
    var c=web.CoreWebView2;
    c.Settings.IsPasswordAutosaveEnabled=false;
