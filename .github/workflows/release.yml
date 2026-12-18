@@ -99,5 +99,5 @@ jobs:
           gh release create "$TAG" "$zip" SHA256SUMS.txt \
             --target "$REVISION" --latest="$promote" --generate-notes \
             --title "Kero Canvas $TAG · Windows x64" \
-            --notes "下载 **$zip** 并完整解压，双击 **Kero Canvas.exe**。更新前请从托盘退出两个窗口。需要 Windows 10/11 x64、.NET Framework 4.8 和 WebView2 Runtime。未签名预览版，学校的多重验证要求仍适用。"
+            --notes "已有内置更新器的版本可在托盘选择「检查更新」。首次安装或使用 v0.1.3 及更早版本时，请下载 **$zip** 并完整解压，双击 **Kero Canvas.exe**。需要 Windows 10/11 x64、.NET Framework 4.8 和 WebView2 Runtime。未签名预览版，学校的多重验证要求仍适用。"
 
