@@ -1,0 +1,77 @@
+﻿name: Windows Release
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [closed]
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  REVISION: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+  TAG: v0.1.${{ github.run_number }}
+
+jobs:
+  build:
+    if: >-
+      (github.event_name == 'pull_request_target' && github.event.pull_request.merged == true) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: windows-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      # Only build the merged base commit. Never check out the PR head.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.REVISION }}
+          persist-credentials: false
+      - name: Test and package
+        shell: pwsh
+        run: ./package.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: portable
+          path: |
+            dist/Kero-Canvas-win-x64.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: publish-windows
+      queue: max
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: portable
+      - name: Verify ZIP and publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          zip=Kero-Canvas-win-x64.zip
+          sha256sum "$zip" | cmp - SHA256SUMS.txt
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Already published $TAG"
+            exit 0
+          fi
+          latest=$(gh release view --json tagName --jq .tagName)
+          promote=true
+          if [[ $(printf '%s\n' "$latest" "$TAG" | sort -V | tail -1) != "$TAG" ]]; then
+            promote=false
+          fi
+          gh release create "$TAG" "$zip" SHA256SUMS.txt \
+            --target "$REVISION" --latest="$promote" --generate-notes \
+            --title "Kero Canvas $TAG · Windows x64" \
+            --notes "下载 **$zip** 并完整解压，双击 **Kero Canvas.exe**。更新前请从托盘退出两个窗口。需要 Windows 10/11 x64、.NET Framework 4.8 和 WebView2 Runtime。未签名预览版，学校的多重验证要求仍适用。"
+
