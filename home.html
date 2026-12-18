@@ -1,0 +1,84 @@
+﻿<!doctype html><html lang="zh"><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#183e35;font:14px "Segoe UI","Microsoft YaHei UI",sans-serif}button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:10px 15px;border-radius:12px}button:hover{background:#183e3510}header,nav,.row,.brand,.tabs{display:flex;align-items:center;gap:10px}header{height:78px;background:white;padding:0 5%;border-bottom:1px solid #e6ebe3;justify-content:space-between}.brand{font-size:22px;font-weight:700;letter-spacing:-.7px}.logo{background:#cef182;border-radius:14px;width:38px;height:38px;display:grid;place-items:center}.primary,.active{background:#154c3c;color:white}.primary:hover,.active:hover{background:#24624d}main{width:90%;max-width:1260px;margin:30px auto}.hero{position:relative;background:#dcebc8;border-radius:26px;overflow:hidden;padding:34px 38px;min-height:228px}.art{position:absolute;right:0;bottom:0;height:100%;max-width:53%}.intro{position:relative;width:56%}h1{font-size:32px;letter-spacing:-1px;margin:12px 0 7px;overflow-wrap:anywhere}p{line-height:1.7;color:#49675b;margin:0 0 19px}.tag{font-size:12px;font-weight:700;letter-spacing:1.4px}.grid{display:grid;grid-template-columns:1.32fr 1fr;gap:32px;margin-top:24px}h2{font-size:20px;margin:10px 0}.row{justify-content:space-between;margin-bottom:12px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card,.list{background:white;border:1px solid #e4e8de;border-radius:19px}.card{text-align:left;min-height:154px;padding:20px;display:flex;align-items:flex-start;flex-direction:column;gap:10px}.card:hover,.task:hover{background:#f0f5ea}.badge{background:var(--color);padding:6px 10px;font-size:12px;border-radius:8px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card b{font-size:17px;overflow-wrap:anywhere}.card small{margin-top:auto}.list{padding:5px 18px}.task{display:flex;align-items:center;gap:14px;width:100%;padding:16px 3px;text-align:left}.task+.task{border-top:1px solid #eee}.day{text-align:center;min-width:54px;padding:8px 4px;background:#eff4e7;border-radius:12px;font-size:12px}.day strong{display:block;font-size:19px}.detail{flex:1;overflow-wrap:anywhere}small{color:#65786e;display:block;margin-top:5px;font-size:12px}.empty{grid-column:1/-1;padding:34px 20px;text-align:center;background:white;border:1px dashed #ccd6c7;border-radius:18px;color:#60766b;line-height:2}.foot{margin-top:26px;border-top:1px solid #dde4da;padding-top:14px;color:#60766b;font-size:12px}.plain{background:#ffffffab}.plain:hover{background:white}.grid>*{min-width:0}@media(max-width:980px){nav{gap:0}button{padding:10px}.hero{padding:26px}.grid{gap:16px}.cards{grid-template-columns:1fr}.brand{font-size:18px}}
+
+.accounts{display:flex;align-items:center;gap:4px;background:#e9eee4;border-radius:15px;padding:4px;width:max-content}.accounts button{padding:8px 18px}.accounts .selected{background:white;font-weight:bold;box-shadow:0 1px 4px #22332215}
+main{margin-top:18px}.site{color:#54695f;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+dialog{border:0;padding:30px;border-radius:24px;color:inherit;width:450px}dialog::backdrop{background:#0b312b66}input{width:100%;padding:12px;border-radius:10px;border:1px solid #b5c6b9;margin:4px 0 20px;font:inherit}
+body.personal .hero{background:#dbe8f6}body.personal .accounts{background:#e4eaf3}
+</style>
+<header><div class="brand"><span class="logo"><svg width="32" viewBox="0 0 40 40"><g fill="#19523b"><circle cx="12" cy="15" r="8"/><circle cx="28" cy="15" r="8"/><rect x="3" y="13" width="34" height="20" rx="10"/></g><path stroke="white" stroke-width="4" stroke-linecap="round" d="M12 15v1m16-1v1"/><path stroke="#cef182" fill="none" stroke-width="2" d="M15 23q5 5 10 0"/></svg></span>Kero Canvas</div>
+<nav><button class="active" onclick="scrollTo(0,0)">总览</button><button onclick="go('/courses')">全部课程</button><button onclick="go('/calendar')">日历</button><button onclick="go('/grades')">成绩</button><button onclick="go('/conversations')">收件箱</button></nav>
+<button onclick="go('/')">原版 Canvas ↗</button></header>
+<main><div class="row"><div class="accounts"><button id="school">AACC 学校</button><button id="personal">个人 Canvas</button></div><span class="site" id="site"></span></div>
+<dialog id="settings"><form method="dialog"><h2>设置个人 Canvas</h2><p>粘贴你平时打开的 Canvas 课程网址。只保存网站域名，请确认是你信任的网站。不要填写密码或验证链接。</p>
+<input id="url" aria-label="个人 Canvas 网址" placeholder="https://你的 Canvas 域名" required>
+<div class="row"><button formnovalidate>取消</button><button class="primary" type="submit" id="save">保存网址</button></div></form></dialog><div class="hero">
+<svg class="art" viewBox="0 0 520 250" preserveAspectRatio="xMaxYMax meet" xmlns="http://www.w3.org/2000/svg">
+<circle cx="384" cy="99" r="78" fill="#fff2ae"/>
+<path fill="#b8d797" d="M0 250Q110 113 207 145T380 129T520 75V250"/>
+<path fill="#88bb92" d="M30 250Q72 171 209 185T520 124V250"/>
+<path fill="#509477" d="M50 250Q219 183 520 197V250"/>
+<g fill="none" stroke="#46775d" stroke-width="3" stroke-linecap="round"><path d="M97 76q11-5 18 6 4-12 15-12M153 46q9-3 14 5 3-8 11-9"/></g>
+<ellipse cx="275" cy="229" rx="151" ry="14" fill="#276448"/>
+<g stroke="#194d38" stroke-width="4" stroke-linejoin="round">
+<path fill="#96ce58" d="M206 205Q186 153 205 112C190 56 253 42 270 80L302 80C329 39 380 71 365 111Q382 149 355 210Z"/>
+<g fill="#194d38"><ellipse cx="239" cy="100" rx="6" ry="10"/><ellipse cx="332" cy="100" rx="6" ry="10"/></g>
+<path d="M268 116q17 17 35 0" stroke-linecap="round" fill="none"/>
+<g fill="#f5a584" stroke="none"><ellipse cx="225" cy="123" rx="13" ry="6"/><ellipse cx="347" cy="123" rx="13" ry="6"/></g>
+<path fill="#fffbe3" d="M180 151Q226 132 285 162Q350 135 390 151L378 218H191Z"/>
+<path fill="#236655" d="M166 154L284 171 405 153 383 221 281 232 182 218Z"/><path d="M284 171L281 232"/>
+<path fill="#b9e475" d="M190 176c-20-24-49 18-13 25 24 5 29-13 13-25M380 178c26-28 48 17 16 23-25 5-33-11-16-23"/>
+</g><path fill="#ffe69a" d="M339 175l5 10 11 2-9 8 2 11-10-6-10 5 2-11-7-8 11-1Z"/>
+<path fill="#337858" d="M445 240Q395 158 447 193Q436 123 466 185Q520 110 482 201Q534 175 492 238Z"/>
+</svg>
+<div class="intro"><div class="tag" id="stamp"></div><h1 id="greet"></h1><p id="sub"></p><div class="tabs"><button class="primary" id="connect" onclick="send('sync')"></button><button class="plain" id="preview"></button></div></div></div>
+<div class="grid"><section><div class="row"><h2>我的课程</h2><button onclick="go('/courses')">查看全部 ↗</button></div><div class="cards" id="courses"></div></section>
+<section><div class="row"><h2>待办作业</h2><button onclick="go('/calendar')">打开日历 ↗</button></div><div class="list" id="tasks"></div></section></div>
+<div class="row foot"><span>仅限个人电脑使用 · 关闭窗口后仍在托盘运行</span><div><button onclick="send('resume')" id="resume">返回登录页</button><button onclick="send('clear')">清除登录</button><button onclick="send('exit')">退出当前账号窗口</button></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),send=m=>chrome.webview.postMessage(m);
+const personal=__PERSONAL__,host='__HOST__',label=personal?'个人 Canvas':'AACC';
+document.body.classList.toggle('personal',personal);
+$(personal?'personal':'school').className='selected';
+$(personal?'school':'personal').onclick=()=>send('switch');
+$('site').textContent=host;
+function editSite(){$('url').value=host;$('settings').showModal()}
+if(personal)el($('site'),'button','','设置网址').onclick=editSite;
+$('settings').querySelector('form').onsubmit=e=>{if(e.submitter===$('save'))send('site:'+$('url').value)};
+let demo=false,live=null;
+const sample={name:'同学',courses:['College Algebra','English Composition','General Psychology','Introduction to Biology'].map((name,i)=>({name,id:i+1,code:['MAT 137','ENG 101','PSY 111','BIO 101'][i],score:[96,92,89,95][i]})),tasks:['Problem Set 04','Essay Outline','Chapter 6 Quiz','Lab Report'].map((title,i)=>({title,c:i+1,date:new Date(Date.now()+(i+1)*86400000)}))};
+function go(path){if(demo){alert('当前是示例预览。请连接 Canvas 后查看真实内容。');return}send(live?path:'sync')}
+function el(parent,tag,cls,value){const n=document.createElement(tag);n.className=cls;n.textContent=value??'';parent.append(n);return n}
+function render(){
+ const d=demo?sample:live;
+ $('stamp').textContent=label+'   /   '+(demo?'示例数据':new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'}));
+ $('greet').textContent=d?'你好，'+d.name:'欢迎使用 Kero Canvas';
+ $('sub').textContent=demo?'预览模式 · 课程和成绩仅供演示':live?'上次同步于 '+new Date().toLocaleTimeString('zh-CN')+' · '+(d.tasks?.length??'—')+' 项待办作业':personal?(host?'登录个人账号，查看这个账号的课程与待办。':'先设置个人 Canvas 网址，学校账号将保持独立登录。'):'连接 Anne Arundel Community College，查看课程与待办。';
+ $('connect').textContent=live?'同步课程':host?'登录 '+label+'  →':'设置个人 Canvas  →';
+ $('connect').onclick=host?()=>send('sync'):editSite;
+ $('preview').textContent=live?'返回 Canvas':demo?'退出预览':'预览首页';
+ $('preview').onclick=()=>{if(live)return send('resume');demo=!demo;render()};
+ $('resume').textContent=live?'返回 Canvas':'返回登录页';
+ const cs=$('courses'),ts=$('tasks');cs.replaceChildren();ts.replaceChildren();
+ if(!d?.courses?.length)el(cs,'div','empty',!d?'登录后显示当前课程和成绩':d.courses?'暂无活跃课程':'课程读取失败，请重新同步');
+ if(!d?.tasks?.length)el(ts,'div','empty',!d?'登录后按截止时间排列作业':d.tasks?'暂无待办作业':'待办读取失败，请重新同步');
+ d?.courses?.forEach((c,i)=>{
+  const a=el(cs,'button','card');a.onclick=()=>go('/courses/'+Number(c.id));
+  el(a,'span','badge',c.code||label).style.setProperty('--color',['#e3efc5','#ffe5ca','#e2e6ff','#cfece7'][i%4]);
+  el(a,'b','',c.name);el(a,'small','',c.score==null?'打开课程 ↗':'当前成绩  '+c.score+'%');
+ });
+ const due=t=>t.date?Date.parse(t.date):Infinity;
+ d?.tasks?.sort((a,b)=>due(a)-due(b)).forEach(t=>{
+  const a=el(ts,'button','task');a.onclick=()=>go('/courses/'+Number(t.c)+'/assignments/'+Number(t.id));
+  const date=new Date(t.date),day=el(a,'span','day',t.date?(date.getMonth()+1)+'月':'未定');
+  if(t.date)el(day,'strong','',date.getDate());
+  const info=el(a,'span','detail');el(info,'b','',t.title);
+  el(info,'small','',[(d.courses||[]).find(c=>c.id===t.c)?.code,t.date&&date.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})].filter(Boolean).join(' · '));
+ });
+}
+chrome.webview.addEventListener('message',e=>{live=e.data;demo=false;render()});
+render();
+function runTest(){$('preview').click();return [host,label,document.querySelectorAll('.card').length,document.querySelectorAll('.task').length,document.body.scrollWidth<=innerWidth]}
+</script></html>

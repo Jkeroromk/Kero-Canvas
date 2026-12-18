@@ -1,0 +1,14 @@
+/deps/
+/dist/
+*.zip
+*.exe
+*.dll
+*.log
+.env*
+.vs/
+.vscode/
+Profile/
+Personal/
+EBWebView/
+origin.txt
+connected
