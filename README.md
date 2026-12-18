@@ -9,11 +9,21 @@ Kero Canvas 可以同时打开 AACC 学校账号和一个个人 Canvas 账号。
 ## 开始使用
 
 1. 在 Windows 10 或 11 x64 上准备好 .NET Framework 4.8 和 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
-2. [下载 Windows x64 便携版](https://github.com/Jkeroromk/Kero-Canvas/releases/download/v0.1.0/Kero-Canvas-v0.1.0-win-x64.zip)，完整解压后双击 `Kero Canvas.exe`。请保留同目录的 DLL 文件。
+2. [下载 Windows x64 便携版](https://github.com/Jkeroromk/Kero-Canvas/releases/latest/download/Kero-Canvas-win-x64.zip)，完整解压后双击 `Kero Canvas.exe`。请保留同目录的 DLL 文件。
 3. 选择「AACC 学校」登录，或点「个人 Canvas」并填写自己信任的 Canvas 课程网址。应用只保存网址的域名。登录前请核对地址栏中的域名。
 4. 首次登录后点击「同步课程」。点击课程卡片进入课程页面，也可以通过「全部课程」查看完整列表。
 
 关闭窗口会最小化到系统托盘。右键托盘图标可退出对应窗口。退出后网站可能仍保留登录状态。在共用电脑上请先点击「清除登录」，两个窗口需要分别操作。
+
+课程下方的「校园资源与社群」可折叠。应用按课程代码和名称识别咨询、辅导和社群入口。尚未出分的课程仍可显示在「我的课程」。
+
+点击课程卡片即可在 Kero 内查看作业、成绩、学习模块和公告。作业日历按本地时间整理待办，收件箱可阅读会话。文字摘要会省略图片、附件和部分格式。请通过原文入口核对要求、提交作业、参加测验或回复消息。课程列表和作业最多显示前 100 项，公告和收件箱最多显示前 50 项。
+
+## 自动发布
+
+PR 合并到 main 后，[Windows Release](https://github.com/Jkeroromk/Kero-Canvas/actions/workflows/release.yml) 会测试、编译并发布 Windows x64 ZIP 和 SHA256SUMS.txt。版本号采用 `v0.1.<工作流运行序号>`，可能跳号。直接推送和未合并的 PR 不会自动发布。需要手动发布时可在 Actions 中对 main 运行此工作流。
+
+更新时，请从托盘退出两个窗口，将最新版解压到新文件夹后运行。应用不会自动替换本机文件。
 
 ## 从源码构建
 
