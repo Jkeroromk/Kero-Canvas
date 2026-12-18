@@ -9,9 +9,9 @@ Kero Canvas 可以同时打开 AACC 学校账号和一个个人 Canvas 账号。
 ## 开始使用
 
 1. 在 Windows 10 或 11 x64 上准备好 .NET Framework 4.8 和 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
-2. 按下方步骤构建，运行 `dist/Kero Canvas.exe`。请保留整个 dist 文件夹。
+2. [下载 Windows x64 便携版](https://github.com/Jkeroromk/Kero-Canvas/releases/download/v0.1.0/Kero-Canvas-v0.1.0-win-x64.zip)，完整解压后双击 `Kero Canvas.exe`。请保留同目录的 DLL 文件。
 3. 选择「AACC 学校」登录，或点「个人 Canvas」并填写自己信任的 Canvas 课程网址。应用只保存网址的域名。登录前请核对地址栏中的域名。
-4. 首次登录后点击「同步课程」。需要提交作业或查看完整列表时，点击「原版 Canvas」。
+4. 首次登录后点击「同步课程」。点击课程卡片进入课程页面，也可以通过「全部课程」查看完整列表。
 
 关闭窗口会最小化到系统托盘。右键托盘图标可退出对应窗口。退出后网站可能仍保留登录状态。在共用电脑上请先点击「清除登录」，两个窗口需要分别操作。
 
