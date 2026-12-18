@@ -17,6 +17,35 @@ function line(parent,title,note,click,tag){
  if(click){row.onclick=click;el(row,'span','arrow','›')}
  return row;
 }
+function showSkeleton(body,type){
+ body.setAttribute('aria-busy','true');
+ body.setAttribute('aria-label','正在读取');
+ const shell=el(body,'div','skeleton');
+ shell.setAttribute('aria-hidden','true');
+ function bar(parent,cls,width){
+  const node=el(parent,'i',cls);
+  if(width)node.style.width=width+'%';
+ }
+ function paragraph(width){
+  for(const w of [95,89,width])bar(shell,'sk-text',w);
+ }
+ if(type==='task'){
+  bar(shell,'sk-heading',44);
+  bar(shell,'sk-note',26);
+  paragraph(67);paragraph(46);
+  return;
+ }
+ const message=type==='news'||type==='thread';
+ const widths=message?[24,32]:[38,52,29,44,34];
+ widths.forEach((width,i)=>{
+  if(type==='modules'&&(i===0||i===3))bar(shell,'sk-group');
+  const row=el(shell,'div','entry'),box=el(row,'div','detail');
+  bar(box,'',width);
+  if(type!=='modules')bar(box,'sk-note',type==='inbox'?width+24:19);
+  if(message)paragraph(i?56:73);
+  else bar(row,'sk-chip');
+ });
+}
 function go(next,back=false){
  if(!data()&&next!=='/')return send('sync');
  if(!back&&path!==next)historyStack.push(path);
@@ -67,7 +96,7 @@ function go(next,back=false){
  original(tools,next,item?'查看原文与提交 ↗':area==='conversations'?'撰写与回复 ↗':'完整页面 ↗');
  pending=key;
  if(demo)return showDetail(key,example(key));
- empty('正在读取…');
+ showSkeleton(body,key.split(':')[0]);
  timer=setTimeout(()=>showDetail(key,null),18000);
  send('read:'+key);
 }
@@ -75,6 +104,8 @@ function showDetail(key,rows){
  if(key!==pending)return;
  clearTimeout(timer);pending='';
  const [type,id]=key.split(':'),body=page.querySelector('.paper');
+ body.removeAttribute('aria-busy');
+ body.removeAttribute('aria-label');
  body.replaceChildren();
  if(rows==null){
   el(body,'p','','暂时无法读取。请重试，或返回总览重新同步账号。');
